@@ -63,7 +63,12 @@ function Login() {
               placeholder="Password"
               onChange={(e) => setPassword(e.target.value)}
             />
-
+            <div
+              className="mt-3 text-center">
+              <Link to ="/forgot-password">
+                Forgot Password
+              </Link>
+            </div>
             <button
               className="btn btn-primary w-100"
               onClick={handleLogin}
