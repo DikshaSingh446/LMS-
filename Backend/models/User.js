@@ -19,6 +19,15 @@ const UserSchema = new mongoose.Schema(
       type: String,
       enum: ["admin", "teacher", "student"],
       required: true
+    },
+   // Password Reset Fields
+    resetPasswordToken: {
+      type: String,
+      default: null
+    },
+    resetPasswordExpires: {
+      type: Date,
+      default: null
     }
   },
   {

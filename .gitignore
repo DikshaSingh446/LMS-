@@ -1,0 +1,4 @@
+
+# Ignore backend secrets and dependencies
+Backend/.env
+**/node_modules/

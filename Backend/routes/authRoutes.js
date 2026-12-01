@@ -1,6 +1,8 @@
 import express from "express";
 import bcrypt from "bcryptjs";
+import crypto from "crypto";
 import jwt from "jsonwebtoken";
+import transporter from "../config/email.js";
 import User from "../models/User.js";
 
 const router = express.Router();
@@ -109,6 +111,75 @@ router.post("/login", async (req, res) => {
     });
   }
 });
+
+
+// ================= FORGOT PASSWORD =================
+
+router.post("/forgot-password", async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({
+        message: "Please enter your email"
+      });
+    }
+
+    const user = await User.findOne({ email });
+
+    if (!user) {
+      return res.status(404).json({
+        message: "No account found with this email"
+      });
+    }
+
+    // Generate secure token
+    const resetToken = crypto.randomBytes(32).toString("hex");
+
+    // Hash token before storing in database
+    const hashedToken = crypto
+      .createHash("sha256")
+      .update(resetToken)
+      .digest("hex");
+
+    user.resetPasswordToken = hashedToken;
+    user.resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000);
+
+    await user.save();
+
+    // Generate reset link
+    const resetLink =
+      `http://localhost:3000/reset-password?token=${resetToken}&email=${encodeURIComponent(email)}`;
+
+    // Send reset email
+    await transporter.sendMail({
+      from: `"LMS Support" <${process.env.EMAIL_USER}>`,
+      to: user.email,
+      subject: "LMS Password Reset",
+      html: `
+        <h2>Password Reset Request</h2>
+        <p>Hello ${user.name},</p>
+        <p>Click below to reset your password:</p>
+        <a href="${resetLink}">Reset Password</a>
+        <p>This link expires in 15 minutes.</p>
+        <p>If you did not request this, ignore this email.</p>
+      `
+    });
+
+    res.status(200).json({
+      message: "Reset link sent successfully! Please check your email."
+    });
+
+  } catch (error) {
+    console.log("FORGOT PASSWORD ERROR:", error);
+
+    res.status(500).json({
+      message: "Unable to send reset link",
+      error: error.message
+    });
+  }
+});
+
 
 
 // ================= GET STUDENTS (IMPORTANT) =================

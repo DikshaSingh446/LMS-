@@ -29,11 +29,21 @@ function Login() {
       navigate("/dashboard");
 
     } catch (err) {
+    console.log("LOGIN ERROR:", err);
 
-      console.log(err);
-      alert("Invalid Email or Password");
+    if (err.response) {
+        console.log("Status:", err.response.status);
+        console.log("Backend response:", err.response.data);
 
+        alert(
+            err.response.data.message ||
+            "Login failed. Please check your credentials."
+        );
+
+    }  else {
+        alert("Something went wrong: " + err.message);
     }
+}
 
   };
 
