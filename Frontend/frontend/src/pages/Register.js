@@ -5,7 +5,7 @@ import { useNavigate, Link } from "react-router-dom";
 function Register() {
 
   const navigate = useNavigate();
-
+  const [showPassword, setShowPassword] = useState(false);
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -67,14 +67,49 @@ function Register() {
               }
             />
 
-            <input
-              className="form-control mb-2"
-              type="password"
-              placeholder="Password"
-              onChange={(e) =>
-                setForm({ ...form, password: e.target.value })
-              }
-            />
+            <div
+              className="mb-2"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                border: "1px solid #ced4da",
+                borderRadius: "6px",
+                height: "48px",
+                overflow: "hidden"
+              }}
+            >
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="Password"
+                value={form.password}
+                onChange={(e) =>
+                  setForm({ ...form, password: e.target.value })
+                }
+                style={{
+                  flex: 1,
+                  height: "100%",
+                  border: "none",
+                  outline: "none",
+                  padding: "10px 12px",
+                  minWidth: 0
+                }}
+              />
+
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                style={{
+                  border: "none",
+                  background: "transparent",
+                  height: "100%",
+                  width: "48px",
+                  color: "#666",
+                  cursor: "pointer"
+                }}
+              >
+                <i className={showPassword ? "bi bi-eye-slash" : "bi bi-eye"}></i>
+              </button>
+            </div>
 
             <select
               className="form-control mb-3"

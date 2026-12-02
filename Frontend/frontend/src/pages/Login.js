@@ -6,6 +6,7 @@ function Login() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const navigate = useNavigate();
 
@@ -29,21 +30,21 @@ function Login() {
       navigate("/dashboard");
 
     } catch (err) {
-    console.log("LOGIN ERROR:", err);
+      console.log("LOGIN ERROR:", err);
 
-    if (err.response) {
+      if (err.response) {
         console.log("Status:", err.response.status);
         console.log("Backend response:", err.response.data);
 
         alert(
-            err.response.data.message ||
-            "Login failed. Please check your credentials."
+          err.response.data.message ||
+          "Login failed. Please check your credentials."
         );
 
-    }  else {
+      } else {
         alert("Something went wrong: " + err.message);
+      }
     }
-}
 
   };
 
@@ -67,15 +68,26 @@ function Login() {
               onChange={(e) => setEmail(e.target.value)}
             />
 
-            <input
-              className="form-control mb-3"
-              type="password"
-              placeholder="Password"
-              onChange={(e) => setPassword(e.target.value)}
-            />
+            <div className="input-group mb-3">
+              <input
+                className="form-control border-end-0"
+                type={showPassword ? "text" : "password"}
+                placeholder="Password"
+                onChange={(e) => setPassword(e.target.value)}
+              />
+
+              <button
+                className="input-group-text border-start-0 bg-white"
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                style={{ cursor: "pointer" }}
+              >
+                <i className={showPassword ? "bi bi-eye-slash" : "bi bi-eye"}></i>
+              </button>
+            </div>
             <div
               className="mt-3 text-center">
-              <Link to ="/forgot-password">
+              <Link to="/forgot-password">
                 Forgot Password
               </Link>
             </div>
